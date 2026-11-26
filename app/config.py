@@ -27,6 +27,8 @@ class DatabaseSettings(SettingsBase):
 class JWTSettings(SettingsBase):
     key: str = Field(alias="SECRET_KEY")
     algorithm: str = Field(alias="ALGORITHM")
+    access_token_expires: int = Field(alias="ACCESS_TOKEN_EXPIRES", default=15)
+    refresh_token_expires: int = Field(alias="REFRESH_TOKEN_EXPIRES", default=360)
 
 
 # general entry point

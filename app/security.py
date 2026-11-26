@@ -34,9 +34,6 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None):
 
 # decode input token
 def decode_token(token) -> dict:
-    try:
-        data = jwt.decode(token, settings.jwt.key, algorithms=[settings.jwt.algorithm])
-    except jwt.DecodeError as e:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
+    data = jwt.decode(token, settings.jwt.key, algorithms=[settings.jwt.algorithm])
 
     return data
