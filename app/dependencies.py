@@ -11,7 +11,7 @@ from .schemas import TokenData
 from .crud.users import get_user_by_email
 from .models import User
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/token")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login")
 
 # get session dependency
 async def get_session_dep():

@@ -3,8 +3,6 @@ from datetime import timedelta, timezone, datetime
 import jwt
 from pwdlib import PasswordHash
 
-from fastapi import HTTPException, status
-
 from .config import settings
 
 password_hash = PasswordHash.recommended()
