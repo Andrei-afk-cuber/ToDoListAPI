@@ -30,6 +30,7 @@ async def login_for_access_token(
             headers={"WWW-Authenticate": "Bearer"},
         )
     access_token_expires = timedelta(minutes=settings.jwt.access_token_expires)
+    # TODO возможно лучше сделать передачу id, чтобы не было так много обращений к БД (точно сделать)
     access_token = create_access_token(
         data={"sub": user.email}, expires_delta=access_token_expires
     )

@@ -1,10 +1,14 @@
+from pathlib import Path
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import Field, computed_field
+
+ENV_FILE = Path(__file__).parent.parent / ".env"
 
 
 # base settings model
 class SettingsBase(BaseSettings):
-    model_config = SettingsConfigDict(env_file='.env', extra="ignore")
+    model_config = SettingsConfigDict(env_file=str(ENV_FILE), extra="ignore")
 
 
 # database settings model

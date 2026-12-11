@@ -1,5 +1,5 @@
-from datetime import datetime
-from pydantic import BaseModel, EmailStr
+from datetime import datetime, timezone
+from pydantic import BaseModel, EmailStr, Field
 
 
 # token data scheme
@@ -27,4 +27,36 @@ class UserCreate(User):
 class UserPublic(User):
     id: int
     is_active: bool
+    created_at: datetime
+
+
+# task base scheme
+class TaskBase(BaseModel):
+    title: str
+    description: str
+
+
+# task create scheme
+class TaskCreate(TaskBase):
+    owner_id: int | None = None
+
+
+# task update scheme
+class TaskUpdate(BaseModel):
+    title: str | None = None
+    description: str | None = None
+    is_done: bool | None = None
+
+
+# task public shceme
+class TaskPublic(TaskBase):
+    id: int
+    created_at: datetime
+    updated_at: datetime
+    is_done: bool
+
+
+# task detail scheme
+class TaskDetail(TaskUpdate):
+    owner_id: int
     created_at: datetime

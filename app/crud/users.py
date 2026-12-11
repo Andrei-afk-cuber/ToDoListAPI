@@ -7,7 +7,7 @@ from ..schemas import UserCreate
 
 
 # get user by email
-async def get_user_by_email(session: AsyncSession, email: str):
+async def get_user_by_email(session: AsyncSession, email: str) -> User | None:
     result = await session.execute(select(User).where(User.email == email))
     user = result.scalars().first()
     return user
