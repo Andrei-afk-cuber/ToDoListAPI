@@ -1,17 +1,16 @@
-from typing import Annotated
 from datetime import timedelta
+from typing import Annotated
 
-from sqlalchemy.exc import IntegrityError
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
+from sqlalchemy.exc import IntegrityError
 
-from ..dependencies import get_session, get_current_active_user
-from ..schemas import Token, UserCreate, UserPublic
-from ..services.auth import authenticate_user
 from ..config import settings
-from ..security import create_access_token
 from ..crud.users import create_user
-
+from ..dependencies import get_current_active_user, get_session
+from ..schemas import Token, UserCreate, UserPublic
+from ..security import create_access_token
+from ..services.auth import authenticate_user
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -19,8 +18,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 # login for access token
 @router.post("/login")
 async def login_for_access_token(
-        form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
-        session: get_session
+    form_data: Annotated[OAuth2PasswordRequestForm, Depends()], session: get_session
 ) -> Token:
     user = await authenticate_user(session, form_data.username, form_data.password)
     if not user:
@@ -38,10 +36,7 @@ async def login_for_access_token(
 
 # registration endpoint
 @router.post("/register", response_model=UserPublic, status_code=201)
-async def register_user(
-        session: get_session,
-        user_data: UserCreate
-):
+async def register_user(session: get_session, user_data: UserCreate):
     try:
         user = await create_user(session, user_data)
     except IntegrityError:
@@ -54,7 +49,5 @@ async def register_user(
 
 # check current user
 @router.get("/me", response_model=UserPublic)
-async def user_profile(
-        current_user: get_current_active_user
-):
+async def user_profile(current_user: get_current_active_user):
     return current_user

@@ -2,8 +2,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models import User
-from ..security import hash_password
 from ..schemas import UserCreate
+from ..security import hash_password
 
 
 # get user by email

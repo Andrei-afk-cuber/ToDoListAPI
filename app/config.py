@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import Field, computed_field
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ENV_FILE = Path(__file__).parent.parent / ".env"
 
@@ -18,7 +18,6 @@ class DatabaseSettings(SettingsBase):
     user: str = Field(alias="POSTGRES_USER")
     password: str = Field(alias="POSTGRES_PASSWORD")
     database: str = Field(alias="POSTGRES_DB")
-
 
     # database connection string
     @computed_field
@@ -43,13 +42,11 @@ class TestDatabaseSettings(SettingsBase):
     password: str = Field(alias="POSTGRES_TEST_PASSWORD")
     database: str = Field(alias="POSTGRES_TEST_DB")
 
-
     # database connection string
     @computed_field
     @property
     def connection_string(self) -> str:
         return f"postgresql+asyncpg://{self.user}:{self.password}@{self.host}:{self.port}/{self.database}"
-
 
 
 # general entry point

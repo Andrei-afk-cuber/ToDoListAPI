@@ -3,16 +3,14 @@ class TestAuth:
     async def test_registration(self, client):
         data = {"email": "user@example.com", "hashed_password": "string"}
 
-        response = await client.post(
-            "/auth/register",
-            json=data
-        )
+        response = await client.post("/auth/register", json=data)
 
         registration_data = response.json()
 
-        assert {"email", "id", "is_active", "created_at"} == set(registration_data.keys())
+        assert {"email", "id", "is_active", "created_at"} == set(
+            registration_data.keys()
+        )
         assert response.status_code == 201
-
 
     async def test_login(self, client, user_factory):
         # test login
@@ -23,7 +21,7 @@ class TestAuth:
             data={
                 "username": user["email"],
                 "password": "string",
-            }
+            },
         )
 
         login_data = response.json()
@@ -31,7 +29,6 @@ class TestAuth:
         assert response.status_code == 200
         assert {"access_token", "token_type"} == login_data.keys()
         assert login_data["token_type"] == "bearer"
-
 
     async def test_task_create_and_get(self, client, user_factory):
         user = await user_factory()
@@ -43,19 +40,12 @@ class TestAuth:
             "owner_id": user["id"],
         }
 
-        response = await client.post(
-            "/tasks",
-            json=task_data,
-            headers=user["headers"]
-        )
+        response = await client.post("/tasks", json=task_data, headers=user["headers"])
 
         assert response.status_code == 201
 
         # get tasks list
-        response = await client.get(
-            "/tasks",
-            headers=user["headers"]
-        )
+        response = await client.get("/tasks", headers=user["headers"])
 
         assert response.status_code == 200
         assert len(response.json()) == 1
@@ -73,7 +63,6 @@ class TestToken:
 
         assert response.status_code == 401
 
-
     async def test_incorrect_token(self, client):
         response = await client.get(
             "/tasks",
@@ -81,7 +70,6 @@ class TestToken:
         )
 
         assert response.status_code == 401
-
 
     async def test_null_token(self, client):
         response = await client.get(

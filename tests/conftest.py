@@ -1,4 +1,4 @@
-from datetime import datetime, timezone, timedelta
+from datetime import timedelta
 
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
@@ -88,6 +88,7 @@ async def user_factory(client):
             "email": email,
             "headers": {"Authorization": f"Bearer {token}"},
         }
+
     return _create
 
 
@@ -95,18 +96,18 @@ async def user_factory(client):
 @pytest_asyncio.fixture(scope="function", loop_scope="function")
 async def task_factory(client):
     async def _create(
-            user_data,
-            title="string",
-            description="string",
+        user_data,
+        title="string",
+        description="string",
     ):
         response = await client.post(
             "/tasks",
             json={
                 "title": title,
                 "description": description,
-                "owner_id": user_data["id"]
+                "owner_id": user_data["id"],
             },
-            headers=user_data["headers"]
+            headers=user_data["headers"],
         )
 
         assert response.status_code == 201
@@ -120,7 +121,7 @@ async def task_factory(client):
 @pytest_asyncio.fixture(scope="function", loop_scope="function")
 async def test_token(user_factory):
     async def _create(
-            expired = False,
+        expired=False,
     ):
         user = await user_factory()
 
@@ -130,7 +131,8 @@ async def test_token(user_factory):
         if expired:
             expire_at = timedelta(seconds=-100)
 
-        return {"Authorization": f"Bearer {create_access_token(data=data, expires_delta=expire_at)}"}
-
+        return {
+            "Authorization": f"Bearer {create_access_token(data=data, expires_delta=expire_at)}"
+        }
 
     return _create

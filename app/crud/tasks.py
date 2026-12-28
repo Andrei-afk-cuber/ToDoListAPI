@@ -1,7 +1,6 @@
-from datetime import timezone, datetime
+from datetime import UTC, datetime
 
 from fastapi import HTTPException
-
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -20,24 +19,19 @@ async def create_task(session: AsyncSession, task_data: TaskCreate) -> Task:
 
 # get task by id
 async def get_task(session: AsyncSession, task_id: int, owner_id: int) -> Task | None:
-    query = await session.execute(select(Task).where(Task.id == task_id, Task.owner_id == owner_id))
+    query = await session.execute(
+        select(Task).where(Task.id == task_id, Task.owner_id == owner_id)
+    )
     task = query.scalars().one_or_none()
 
     return task
 
 
 # get task by user id
-async def get_user_tasks(
-        session: AsyncSession,
-        owner_id: int,
-        skip: int,
-        limit: int
-):
+async def get_user_tasks(session: AsyncSession, owner_id: int, skip: int, limit: int):
     query = await session.execute(
-        select(Task).
-        where(Task.owner_id == owner_id).
-        offset(skip).
-        limit(limit))
+        select(Task).where(Task.owner_id == owner_id).offset(skip).limit(limit)
+    )
     tasks = query.scalars().all()
 
     return tasks
@@ -58,7 +52,7 @@ async def update_task(session: AsyncSession, task_data: TaskUpdate, task_id, own
     if task_data.is_done:
         task_db.is_done = task_data.is_done
 
-    task_db.updated_at = datetime.now(timezone.utc)
+    task_db.updated_at = datetime.now(UTC)
 
     await session.commit()
     await session.refresh(task_db)
