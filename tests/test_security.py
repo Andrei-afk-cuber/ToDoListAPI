@@ -1,5 +1,6 @@
 import pytest
 from fastapi import HTTPException
+from jwt.exceptions import DecodeError
 
 from app.security import hash_password, verify_password, create_access_token, decode_token
 
@@ -35,5 +36,5 @@ class TestSecurity:
     def test_invalid_decode(self):
         token = "invalid"
 
-        with pytest.raises(HTTPException):
+        with pytest.raises(DecodeError):
             decode_token(token)

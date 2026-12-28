@@ -35,10 +35,28 @@ class JWTSettings(SettingsBase):
     refresh_token_expires: int = Field(alias="REFRESH_TOKEN_EXPIRES", default=360)
 
 
+# test database settings
+class TestDatabaseSettings(SettingsBase):
+    host: str = Field(alias="POSTGRES_TEST_HOST")
+    port: int = Field(alias="POSTGRES_TEST_PORT")
+    user: str = Field(alias="POSTGRES_TEST_USER")
+    password: str = Field(alias="POSTGRES_TEST_PASSWORD")
+    database: str = Field(alias="POSTGRES_TEST_DB")
+
+
+    # database connection string
+    @computed_field
+    @property
+    def connection_string(self) -> str:
+        return f"postgresql+asyncpg://{self.user}:{self.password}@{self.host}:{self.port}/{self.database}"
+
+
+
 # general entry point
 class Settings(SettingsBase):
     db: DatabaseSettings = Field(default_factory=DatabaseSettings)
     jwt: JWTSettings = Field(default_factory=JWTSettings)
+    test_db: TestDatabaseSettings = Field(default_factory=TestDatabaseSettings)
 
 
 settings = Settings()

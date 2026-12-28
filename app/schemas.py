@@ -38,6 +38,7 @@ class TaskBase(BaseModel):
 
 # task create scheme
 class TaskCreate(TaskBase):
+    id: int | None = None
     owner_id: int | None = None
 
 
@@ -48,7 +49,7 @@ class TaskUpdate(BaseModel):
     is_done: bool | None = None
 
 
-# task public shceme
+# task public scheme
 class TaskPublic(TaskBase):
     id: int
     created_at: datetime

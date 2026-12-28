@@ -10,7 +10,7 @@ router = APIRouter(prefix="/tasks", tags=["tasks"])
 
 
 # get my own tasks list
-@router.get("/", response_model=list[TaskPublic])
+@router.get("", response_model=list[TaskPublic])
 async def get_my_tasks(
         session: get_session,
         user: get_current_active_user,
@@ -38,7 +38,7 @@ async def get_task_endpoint(
 
 
 # create task
-@router.post("/", response_model=TaskCreate)
+@router.post("", response_model=TaskCreate, status_code=201)
 async def create_task_endpoint(
         session: get_session,
         user: get_current_active_user,
@@ -65,7 +65,18 @@ async def update_task_endpoint(
 
 
 # delete task
-@router.delete("/{task_id}")
+@router.delete(
+    "/{task_id}",
+    responses={
+        200: {
+            "content": {
+                "application/json": {
+                    "example": {"status": "ok"}
+                },
+            },
+        },
+    },
+)
 async def delete_task_endpoint(
         session: get_session,
         user: get_current_active_user,
