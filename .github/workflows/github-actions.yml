@@ -1,0 +1,55 @@
+name: Test and lint
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+
+jobs:
+  lint:
+    name: Code & Code Linting
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14.6"
+
+      - name: Run Ruff linter
+        run: |
+          pip install ruff
+          ruff check .
+
+  tests:
+    name: Integration & Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout registry
+        uses: actions/checkout@v7
+
+      - name: Create .env file
+        run: |
+          cat << EOF > .env
+          POSTGRES_PASSWORD=${{ vars.POSTGRES_PASSWORD || 'password' }}
+          POSTGRES_USER=${{ vars.POSTGRES_USER || 'postgres' }}
+          POSTGRES_HOST=${{ vars.POSTGRES_HOST || '127.0.0.1' }}
+          POSTGRES_PORT=${{ vars.POSTGRES_PORT || '5432' }}
+          POSTGRES_DB=${{ vars.POSTGRES_DB || 'postgres' }}
+          POSTGRES_TEST_PORT=${{ vars.POSTGRES_TEST_PORT || '5433' }}
+          POSTGRES_TEST_HOST=${{ vars.POSTGRES_TEST_HOST || '127.0.0.1' }}
+          POSTGRES_TEST_USER=${{ vars.POSTGRES_TEST_USER || 'postgres' }}
+          POSTGRES_TEST_PASSWORD=${{ vars.POSTGRES_TEST_PASSWORD || 'secret' }}
+          POSTGRES_TEST_DB=${{ vars.POSTGRES_TEST_DB || 'postgres' }}
+
+      - name: Run test via Docker Compose
+        run: docker compose up test --build
